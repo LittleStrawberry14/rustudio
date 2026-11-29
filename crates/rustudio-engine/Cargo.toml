@@ -40,8 +40,6 @@ rustudio-account = { path = "../rustudio-account" }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # services domain: HttpService (real HTTP), EncodingService (zstd, hashes).
 ureq = "3"
-# HttpService:CreateWebStreamClient (WebSocket type).
-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 # audio / audio_capture / audio_dsp.
 rodio = { version = "0.23", default-features = false, features = ["playback", "vorbis", "mp3", "wav", "flac"] }
 libc = "0.2"
@@ -51,9 +49,13 @@ libc = "0.2"
 # those, as Roblox; RUSTUDIO_NO_NATIVE=1 turns it off). Disabled on iOS
 # because standard iOS forbids runtime W^X JIT codegen.
 mlua = { version = "0.12", features = ["luau", "luau-jit"] }
+# HttpService:CreateWebStreamClient (WebSocket type).
+tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 mlua = { version = "0.12", features = ["luau"] }
+# iOS has no filesystem certificate store; use webpki roots.
+tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 chrono = { version = "0.4.35", default-features = false, features = ["clock", "wasmbind"] }
