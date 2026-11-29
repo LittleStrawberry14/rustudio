@@ -5,6 +5,12 @@
 //! config; on macOS `~/Library/Application Support` for data, config and
 //! state, `~/Library/Caches` for caches), the same config folder
 //! rustudio-account uses.
+//!
+//! iOS takes the `dirs` branch too, NOT the XDG one: the sandbox forbids
+//! creating `.local`, `.cache` and friends at the container root (mkdir
+//! fails with EPERM), while `~/Library/Application Support` and
+//! `~/Library/Caches` are writable. Every download that lands on disk
+//! (asset cache, plugins, Studio content) goes through here.
 
 use std::path::PathBuf;
 
@@ -34,11 +40,9 @@ fn xdg(var: &str, fallback: &str) -> PathBuf {
 pub fn data() -> PathBuf {
     #[cfg(target_arch = "wasm32")]
     return home().join("data");
-    #[cfg(target_os = "ios")]
-    return home().join("Library/Application Support");
     #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios")))]
     return home().join(".local/share");
-    #[cfg(not(any(target_arch = "wasm32", target_os = "ios", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
+    #[cfg(not(any(target_arch = "wasm32", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
     return dirs::data_local_dir().unwrap_or_else(home);
 }
 
@@ -46,11 +50,9 @@ pub fn data() -> PathBuf {
 pub fn config() -> PathBuf {
     #[cfg(target_arch = "wasm32")]
     return home().join("config");
-    #[cfg(target_os = "ios")]
-    return home().join("Library/Application Support");
     #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios")))]
     return xdg("XDG_CONFIG_HOME", ".config");
-    #[cfg(not(any(target_arch = "wasm32", target_os = "ios", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
+    #[cfg(not(any(target_arch = "wasm32", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
     return dirs::config_dir().unwrap_or_else(home);
 }
 
@@ -58,11 +60,9 @@ pub fn config() -> PathBuf {
 pub fn state() -> PathBuf {
     #[cfg(target_arch = "wasm32")]
     return home().join("state");
-    #[cfg(target_os = "ios")]
-    return home().join("Library/Application Support");
     #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios")))]
     return xdg("XDG_STATE_HOME", ".local/state");
-    #[cfg(not(any(target_arch = "wasm32", target_os = "ios", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
+    #[cfg(not(any(target_arch = "wasm32", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
     return dirs::data_local_dir().unwrap_or_else(home);
 }
 
@@ -70,11 +70,9 @@ pub fn state() -> PathBuf {
 pub fn cache() -> PathBuf {
     #[cfg(target_arch = "wasm32")]
     return home().join("cache");
-    #[cfg(target_os = "ios")]
-    return home().join("Library/Caches");
     #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios")))]
     return xdg("XDG_CACHE_HOME", ".cache");
-    #[cfg(not(any(target_arch = "wasm32", target_os = "ios", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
+    #[cfg(not(any(target_arch = "wasm32", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
     return dirs::cache_dir().unwrap_or_else(std::env::temp_dir);
 }
 
@@ -82,11 +80,9 @@ pub fn cache() -> PathBuf {
 pub fn pictures() -> PathBuf {
     #[cfg(target_arch = "wasm32")]
     return home().join("pictures");
-    #[cfg(target_os = "ios")]
-    return home().join("Documents/Screenshots");
     #[cfg(all(unix, not(target_os = "macos"), not(target_os = "ios")))]
     return home().join("Pictures");
-    #[cfg(not(any(target_arch = "wasm32", target_os = "ios", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
+    #[cfg(not(any(target_arch = "wasm32", all(unix, not(target_os = "macos"), not(target_os = "ios")))))]
     return dirs::picture_dir().unwrap_or_else(|| home().join("Pictures"));
 }
 
