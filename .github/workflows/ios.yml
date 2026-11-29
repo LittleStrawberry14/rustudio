@@ -1,0 +1,37 @@
+name: iOS
+
+# Phase 2 of the iOS port: prove the workspace type-checks for
+# aarch64-apple-ios (iPad, min iOS 17). Check only for now; linking a
+# binary and assembling the unsigned .app/IPA come in a later phase.
+# The default iOS build is no-JIT (see crates/rustudio-engine/Cargo.toml).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-port]
+    paths-ignore: ['**.md', 'docs/**']
+
+permissions:
+  contents: read
+
+jobs:
+  check-ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: aarch64-apple-ios
+      - name: cargo check for iOS
+        run: |
+          set -o pipefail
+          cargo check --workspace --target aarch64-apple-ios --locked 2>&1 | tee ios-check.log
+      - name: Upload check log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-check-log
+          path: ios-check.log
