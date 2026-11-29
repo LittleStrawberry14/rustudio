@@ -1,9 +1,8 @@
 name: iOS
 
-# Phase 2 of the iOS port: prove the workspace type-checks for
-# aarch64-apple-ios (iPad, min iOS 17). Check only for now; linking a
-# binary and assembling the unsigned .app/IPA come in a later phase.
-# The default iOS build is no-JIT (see crates/rustudio-engine/Cargo.toml).
+# iOS port: type-check the workspace for aarch64-apple-ios, then build
+# the release binary and package an unsigned IPA for SideStore
+# (bundle id cyou.lilberry.rustudio, min iOS 17, no-JIT by default).
 
 on:
   workflow_dispatch:
@@ -35,3 +34,67 @@ jobs:
         with:
           name: ios-check-log
           path: ios-check.log
+      - name: cargo build release binary for iOS
+        run: |
+          set -o pipefail
+          cargo build --release -p rustudio --target aarch64-apple-ios --locked 2>&1 | tee ios-build.log
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          rm -rf Payload
+          mkdir -p Payload/Rustudio.app
+          cp target/aarch64-apple-ios/release/rustudio Payload/Rustudio.app/rustudio
+          cp assets/icons/rustudio-1024.png Payload/Rustudio.app/AppIcon1024.png
+          cat > Payload/Rustudio.app/Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key>
+            <string>rustudio</string>
+            <key>CFBundleIdentifier</key>
+            <string>cyou.lilberry.rustudio</string>
+            <key>CFBundleName</key>
+            <string>Rustudio</string>
+            <key>CFBundleDisplayName</key>
+            <string>Rustudio</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>CFBundleShortVersionString</key>
+            <string>0.7.2</string>
+            <key>CFBundleVersion</key>
+            <string>1</string>
+            <key>MinimumOSVersion</key>
+            <string>17.0</string>
+            <key>LSRequiresIPhoneOS</key>
+            <true/>
+            <key>UIFileSharingEnabled</key>
+            <true/>
+            <key>LSSupportsOpeningDocumentsInPlace</key>
+            <true/>
+            <key>UISupportedInterfaceOrientations</key>
+            <array>
+              <string>UIInterfaceOrientationPortrait</string>
+              <string>UIInterfaceOrientationLandscapeLeft</string>
+              <string>UIInterfaceOrientationLandscapeRight</string>
+            </array>
+            <key>UISupportedInterfaceOrientations~ipad</key>
+            <array>
+              <string>UIInterfaceOrientationPortrait</string>
+              <string>UIInterfaceOrientationPortraitUpsideDown</string>
+              <string>UIInterfaceOrientationLandscapeLeft</string>
+              <string>UIInterfaceOrientationLandscapeRight</string>
+            </array>
+          </dict>
+          </plist>
+          PLIST
+          zip -qry rustudio-unsigned.ipa Payload
+          ls -lh rustudio-unsigned.ipa
+      - name: Upload build log and IPA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustudio-ios-build
+          path: |
+            ios-build.log
+            rustudio-unsigned.ipa
