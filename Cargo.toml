@@ -49,7 +49,7 @@ mlua = { version = "0.12", features = ["luau"] }
 rapier3d = { version = "0.36", features = ["parallel", "profiler"] }
 draco-core = { version = "2.3", default-features = false, features = ["decoder", "edgebreaker_valence_decode", "legacy_bitstream_decode"] }
 rodio = { version = "0.23", default-features = false, features = ["playback", "vorbis", "mp3", "wav", "flac"] }
-notify = "8"
+# notify is declared per-target below: it has no iOS backend.
 glob = "0.3"
 toml = "0.9"
 rustc-hash = "2"
@@ -90,6 +90,8 @@ eframe = { version = "0.36", default-features = false, features = ["wayland", "x
 
 [target.'cfg(not(target_os = "ios"))'.dependencies]
 tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
+# Project-folder live sync watcher (src/project_sync.rs); no iOS backend.
+notify = "8"
 
 [target.'cfg(target_os = "ios")'.dependencies]
 # iOS has no filesystem certificate store for rustls-native-roots to
