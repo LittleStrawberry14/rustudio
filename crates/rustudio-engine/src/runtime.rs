@@ -7219,7 +7219,10 @@ impl Runtime {
         // Scripts marked --!native (and @native functions) run as native
         // code, as in Roblox (vendor mlua state/raw.rs: other chunks are
         // interpreted). RUSTUDIO_NO_NATIVE=1: everything interpreted.
-        let native_on = !std::env::var_os("RUSTUDIO_NO_NATIVE").is_some_and(|v| v != "0");
+        // iOS builds compile mlua without luau-jit, so they are always
+        // interpreted (and Lua::enable_jit does not exist there).
+        let native_on = !cfg!(target_os = "ios")
+            && !std::env::var_os("RUSTUDIO_NO_NATIVE").is_some_and(|v| v != "0");
         #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
         if !native_on {
             lua.enable_jit(false);
