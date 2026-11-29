@@ -56,7 +56,8 @@ rustc-hash = "2"
 # services domain: HttpService (real HTTP), EncodingService (zstd, hashes)
 ureq = "3"
 # HttpService:CreateWebStreamClient (WebSocket type)
-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
+# tungstenite is declared per-target at the bottom of [dependencies]:
+# native roots on desktop, webpki roots on iOS (no filesystem cert store).
 zstd = "0.13"
 sha2 = "0.10"
 sha1 = "0.10"
@@ -86,6 +87,14 @@ windows-sys = { version = "0.61", features = ["Win32_UI_Shell", "Win32_Foundatio
 # eframe's X11/Wayland backends only exist on Linux; other platforms
 # (macOS, Windows, iOS) use their own winit backends.
 eframe = { version = "0.36", default-features = false, features = ["wayland", "x11"] }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+# iOS has no filesystem certificate store for rustls-native-roots to
+# read; ship the webpki root set instead.
+tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # The Finder trash (platform.rs), the app menu and Finder's Open (macos.rs).
