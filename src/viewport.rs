@@ -1862,6 +1862,22 @@ impl Editor {
                     self.game.cam.orbit(delta.x, delta.y, &prefs);
                 }
             }
+            // iOS touch: a one-finger drag on empty space orbits (set in
+            // the marquee branch below), and a pinch zooms, since there is
+            // no right-drag, middle-drag or wheel to do it with.
+            #[cfg(target_os = "ios")]
+            if self.touch_orbit {
+                self.game.cam.orbit(delta.x, delta.y, &prefs);
+            }
+            #[cfg(target_os = "ios")]
+            {
+                let zoom = ctx.input(|i| i.zoom_delta());
+                if zoom != 1.0 {
+                    let ray = self.game.cam.ray(rect, rect.center());
+                    let notches = (zoom.ln() / 0.1).clamp(-3.0, 3.0);
+                    self.game.cam.zoom_toward(ray.dir, notches, shift, &prefs);
+                }
+            }
         }
         // WASD / Q / E fly the camera wherever the mouse is (Studio), except
         // while a text field or the script editor has the keyboard, a game
@@ -2435,10 +2451,21 @@ impl Editor {
                     d.alt = alt;
                     self.update_part_drag(rect, p);
                 } else if let Some(start) = self.marquee {
+                    // iOS: past a short travel, a touch drag on empty space
+                    // becomes a camera orbit, not a selection box. The
+                    // pre-drag selection goes back and the box is dropped.
+                    #[cfg(target_os = "ios")]
+                    if (p - start).length() >= 12.0 {
+                        self.game.doc.selection = self.marquee_base.clone();
+                        self.marquee = None;
+                        self.touch_orbit = true;
+                    }
                     // Studio highlights what the box holds while it is dragged.
                     // From 3 px of mouse travel (DragSelector.updateDrag).
-                    if (p - start).length() >= mech::DRAG_SELECT_MIN_PX {
-                        self.game.doc.selection = self.marquee_pick(rect, Rect::from_two_pos(start, p));
+                    if let Some(start) = self.marquee {
+                        if (p - start).length() >= mech::DRAG_SELECT_MIN_PX {
+                            self.game.doc.selection = self.marquee_pick(rect, Rect::from_two_pos(start, p));
+                        }
                     }
                 }
             }
@@ -2760,8 +2787,12 @@ impl Editor {
         let mouse_drag_active = self.drag.as_ref().is_some_and(|d| d.primary_touch.is_none());
         if resp.drag_stopped_by(PointerButton::Primary)
             || (!ctx.input(|i| i.pointer.primary_down())
-                && (mouse_drag_active || self.marquee.is_some() || self.part_drag.is_some()))
+                && (mouse_drag_active
+                    || self.marquee.is_some()
+                    || self.part_drag.is_some()
+                    || self.touch_orbit))
         {
+            self.touch_orbit = false;
             if mouse_drag_active {
                 self.finish_drag();
             }
