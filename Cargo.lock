@@ -4347,6 +4347,7 @@ version = "0.15.4"
 dependencies = [
  "ashpd",
  "block2 0.6.2",
+ "cc",
  "dispatch2",
  "js-sys",
  "log",
