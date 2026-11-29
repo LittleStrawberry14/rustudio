@@ -3,9 +3,16 @@ fn main() {
 
     match target_os.as_str() {
         "macos" => println!("cargo:rustc-link-lib=framework=AppKit"),
-        // rustudio patch: iOS uses the stub backend (src/backend/ios.rs);
-        // no system backend feature is required there.
-        "ios" => {}
+        // rustudio patch: iOS uses the UIDocumentPicker backend
+        // (src/backend/ios.rs) with its Objective-C glue in ios_picker.m.
+        "ios" => {
+            cc::Build::new()
+                .file("src/backend/ios_picker.m")
+                .compile("rfd_ios_picker");
+            println!("cargo:rustc-link-lib=framework=UIKit");
+            println!("cargo:rustc-link-lib=framework=Foundation");
+            println!("cargo:rustc-link-lib=framework=UniformTypeIdentifiers");
+        }
         "windows" => {}
         _ => {
             let gtk = std::env::var_os("CARGO_FEATURE_GTK3").is_some();
