@@ -16,4 +16,11 @@ md-5 = "0.10"
 base64 = "0.23"
 dirs = "6"
 flate2 = "1"
+# tungstenite is declared per-target below (TLS roots differ on iOS).
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
 tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+# iOS has no filesystem certificate store; use webpki roots.
+tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }

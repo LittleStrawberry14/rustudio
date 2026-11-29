@@ -34,8 +34,8 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 flate2 = "1"
 # services domain: HttpService (real HTTP), EncodingService (zstd, hashes).
 ureq = "3"
-# HttpService:CreateWebStreamClient (WebSocket type).
-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
+# HttpService:CreateWebStreamClient (WebSocket type). tungstenite is
+# declared per-target at the bottom of this file (TLS roots differ).
 zstd = "0.13"
 sha2 = "0.10"
 sha1 = "0.10"
@@ -62,6 +62,9 @@ rustudio-physics = { path = "../rustudio-physics", features = ["test-support"] }
 # needs the ios entry below switched back to luau-jit.
 [target.'cfg(not(target_os = "ios"))'.dependencies]
 mlua = { version = "0.12", features = ["luau", "luau-jit"] }
+tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 mlua = { version = "0.12", features = ["luau"] }
+# iOS has no filesystem certificate store; use webpki roots.
+tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
