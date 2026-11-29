@@ -63,7 +63,7 @@ jobs:
             <key>CFBundleShortVersionString</key>
             <string>0.7.2</string>
             <key>CFBundleVersion</key>
-            <string>2</string>
+            <string>3</string>
             <key>MinimumOSVersion</key>
             <string>17.0</string>
             <key>LSRequiresIPhoneOS</key>
@@ -75,6 +75,10 @@ jobs:
             </array>
             <key>UILaunchStoryboardName</key>
             <string>LaunchScreen</string>
+            <key>UIStatusBarHidden</key>
+            <true/>
+            <key>UIViewControllerBasedStatusBarAppearance</key>
+            <false/>
             <key>UIRequiresFullScreen</key>
             <false/>
             <key>CFBundleIcons</key>
