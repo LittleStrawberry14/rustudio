@@ -171,6 +171,12 @@ parry3d = { path = "vendor/parry3d" }
 # userdata_copy_of: typed property writes (runtime_routes.rs). AppData keeps
 # its 8 most recent entries in front of the map (types/app_data.rs).
 mlua = { path = "vendor/mlua" }
+# rfd 0.15.4 + an iOS stub backend (src/backend/ios.rs, marked rustudio):
+# upstream rfd selects its backend purely by target_os and has none for
+# iOS, so the crate does not compile there at all (its dialog traits have
+# no impls). The stub answers every dialog as cancelled until a real
+# UIDocumentPicker backend replaces it; other platforms are untouched.
+rfd = { path = "vendor/rfd" }
 # egui 0.36.2 patched (text_selection/, scroll_area.rs): double/
 # triple click select on the press, not the release, like Studio. Its
 # widget_text.rs fills epaint's TextFormat::outline (below).
