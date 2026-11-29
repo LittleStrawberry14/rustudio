@@ -129,7 +129,9 @@ mod file_handle;
 pub use file_handle::FileHandle;
 
 mod file_dialog;
-#[cfg(target_os = "macos")]
+// rustudio patch: the iOS backend ferries picker results through the
+// same oneshot channel as macOS.
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 mod oneshot;
 
 #[cfg(not(target_arch = "wasm32"))]
