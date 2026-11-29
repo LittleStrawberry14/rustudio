@@ -117,7 +117,7 @@ void rfd_ios_pick(const char *extensions_csv, int multiple, int folders,
                   void *ctx, RfdIosCallback cb) {
     NSMutableArray<UTType *> *types = [NSMutableArray array];
     if (folders) {
-        [types addObject:UTType.folder];
+        [types addObject:[UTType folder]];
     } else {
         NSString *csv = extensions_csv ? @(extensions_csv) : @"";
         for (NSString *ext in [csv componentsSeparatedByString:@","]) {
@@ -132,7 +132,7 @@ void rfd_ios_pick(const char *extensions_csv, int multiple, int folders,
             }
         }
         if (types.count == 0) {
-            [types addObject:UTType.item];
+            [types addObject:[UTType item]];
         }
     }
     UIDocumentPickerViewController *picker =
